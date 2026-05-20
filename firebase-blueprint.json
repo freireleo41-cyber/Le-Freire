@@ -1,0 +1,215 @@
+{
+  "entities": {
+    "Essay": {
+      "title": "Essay",
+      "description": "Artigos e ensaios dinâmicos para a biblioteca autoral viva Studies & Pensamento.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID exclusivo do documento do ensaio ou slug."
+        },
+        "title": {
+          "type": "string",
+          "description": "Título principal do ensaio editorial."
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "Resumo ou introdução abreviada do ensaio."
+        },
+        "content": {
+          "type": "string",
+          "description": "Conteúdo integral do ensaio em formato markdown."
+        },
+        "date": {
+          "type": "string",
+          "description": "Data de publicação formatada por extenso, ex: 'Maio, 2026'."
+        },
+        "slug": {
+          "type": "string",
+          "description": "Slug amigável para rotas do navegador."
+        },
+        "category": {
+          "type": "string",
+          "description": "Categoria temática ou eixo intelectual."
+        },
+        "cover": {
+          "type": "string",
+          "description": "Caminho da imagem de capa (ex: '/images/essays/essay-cover-01.jpg')."
+        },
+        "techId": {
+          "type": "string",
+          "description": "Identificador técnico da capa editorial (ex: 'LF-ESSAY-01')."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Define se o texto está publicado e visível publicamente de forma dinâmica."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criação do documento."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de última alteração."
+        }
+      },
+      "required": ["id", "title", "excerpt", "date", "slug", "published"]
+    },
+    "Brand": {
+      "title": "Brand",
+      "description": "Ativo corporativo e operacional sob a governança Le Freire.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID único da marca."
+        },
+        "name": {
+          "type": "string",
+          "description": "Nome fantasia da marca (ex: 'Life Dev')."
+        },
+        "description": {
+          "type": "string",
+          "description": "Breve descrição sobre a finalidade da marca."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["consolidated", "developing", "conceptual"],
+          "description": "Estado de consolidação corporativa."
+        },
+        "role": {
+          "type": "string",
+          "description": "Atuação ou papel operacional da marca."
+        },
+        "imgSrc": {
+          "type": "string",
+          "description": "Caminho esperado da logo ou marca comercial (ex: '/images/brands/brand-life-dev.png')."
+        },
+        "techId": {
+          "type": "string",
+          "description": "Identificador técnico do logotipo institucional."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Ordem numérica de ordenação visual na página de marcas."
+        }
+      },
+      "required": ["id", "name", "description", "status"]
+    },
+    "AtuationAxis": {
+      "title": "AtuationAxis",
+      "description": "Eixos e frentes de atuação profissional de liderança.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID único do eixo."
+        },
+        "title": {
+          "type": "string",
+          "description": "Título da divisão prática de liderança."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detalhamento das responsabilidades e realizações."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Ordem numérica de listagem."
+        }
+      },
+      "required": ["id", "title", "description"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Mensagem institucional enviada de forma segura por visitantes no site.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID de auditoria da mensagem."
+        },
+        "name": {
+          "type": "string",
+          "description": "Nome completo do remetente corporativo ou individual."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "E-mail oficial para retorno de contato."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Assunto ou intenção de contato."
+        },
+        "message": {
+          "type": "string",
+          "description": "Mensagem descritiva e proposição de contato."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unread", "read", "archived"],
+          "description": "Status de triagem interna."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de recebimento (Request Time)."
+        }
+      },
+      "required": ["id", "name", "email", "message", "status", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Usuário credenciado com privilégios de moderador no painel dinâmico Le Freire.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "UID do usuário no Firebase Authentication."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "E-mail institucional correspondente ao UID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin", "editor"],
+          "description": "Privilégio hierárquico concedido."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data de inclusão ativa."
+        }
+      },
+      "required": ["id", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/essays/{essayId}": {
+      "schema": { "$ref": "#/entities/Essay" },
+      "description": "Coleção primária de ensaios intelectuais e técnicos dinâmicos."
+    },
+    "/brands/{brandId}": {
+      "schema": { "$ref": "#/entities/Brand" },
+      "description": "Catálogo dinâmico de marcas e ativos operacionais."
+    },
+    "/atuationAxes/{axisId}": {
+      "schema": { "$ref": "#/entities/AtuationAxis" },
+      "description": "Divisões estruturais de atuação profissional e liderança de campo."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Armazenamento sob isolamento e criptografia para termos de contato comercial."
+    },
+    "/adminUsers/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Lista de controle de acesso (ACL) autoritativa do ecossistema administrativo."
+    }
+  }
+}

@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -----------------------------------------------------
+    // GLOBAL CATCH-ALL: SECURE BY DEFAULT
+    // -----------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -----------------------------------------------------
+    // GLOBAL REUSABLE HELPER PRIMITIVES (Eight Pillars)
+    // -----------------------------------------------------
+    
+    // Path ID Variable Hardening: Protect against resource poisoning
+    function isValidId(id) {
+      return id is string 
+        && id.size() > 0 
+        && id.size() <= 128 
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Payload extraction helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Authenticated status
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Verified Email requirement for administrative operations
+    function isVerifiedUser() {
+      return isSignedIn() 
+        && request.auth.token.email_verified == true;
+    }
+
+    // Administrative Role Verification: Bootstrap owner via email or lookup database ACL.
+    // To protect against identity spoofing and lockups.
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'vfreireleo@gmail.com' ||
+        exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+      );
+    }
+
+    // -----------------------------------------------------
+    // ENTITY VALIDATION BLUEPRINTS (The "Anti-Update-Gap")
+    // -----------------------------------------------------
+
+    function isValidEssay(data) {
+      return data.keys().hasAll(['id', 'title', 'excerpt', 'date', 'slug', 'published'])
+        && data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 200
+        && data.excerpt is string && data.excerpt.size() <= 1000
+        && data.date is string && data.date.size() <= 50
+        && data.slug is string && data.slug.size() <= 128
+        && data.published is bool
+        && (!('content' in data) || (data.content is string && data.content.size() <= 150000))
+        && (!('category' in data) || (data.category is string && data.category.size() <= 100))
+        && (!('cover' in data) || (data.cover is string && data.cover.size() <= 512))
+        && (!('techId' in data) || (data.techId is string && data.techId.size() <= 64))
+        && (!('createdAt' in data) || (data.createdAt is timestamp))
+        && (!('updatedAt' in data) || (data.updatedAt is timestamp));
+    }
+
+    function isValidBrand(data) {
+      return data.keys().hasAll(['id', 'name', 'description', 'status'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 100
+        && data.description is string && data.description.size() <= 1000
+        && data.status in ['consolidated', 'developing', 'conceptual']
+        && (!('role' in data) || (data.role is string && data.role.size() <= 200))
+        && (!('imgSrc' in data) || (data.imgSrc is string && data.imgSrc.size() <= 512))
+        && (!('techId' in data) || (data.techId is string && data.techId.size() <= 64))
+        && (!('displayOrder' in data) || (data.displayOrder is number));
+    }
+
+    function isValidAtuationAxis(data) {
+      return data.keys().hasAll(['id', 'title', 'description'])
+        && data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 100
+        && data.description is string && data.description.size() <= 1000
+        && (!('displayOrder' in data) || (data.displayOrder is number));
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'message', 'status', 'createdAt'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 100
+        && data.email is string && data.email.size() <= 150 && data.email.matches('^[^@]+@[^@]+\\.[^@]+$')
+        && data.message is string && data.message.size() <= 5000
+        && data.status in ['unread', 'read', 'archived']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['id', 'email', 'role', 'createdAt'])
+        && data.id is string && data.id.size() <= 128
+        && data.email is string && data.email.size() <= 150
+        && data.role in ['owner', 'admin', 'editor']
+        && data.createdAt is timestamp;
+    }
+
+    // -----------------------------------------------------
+    // PATH MATCH BLOCKS & ACCESS CONTROL
+    // -----------------------------------------------------
+
+    // 1. Essays (Dynamic Content, Studies, and Essays)
+    match /essays/{essayId} {
+      allow get: if isValidId(essayId) && (existing().published == true || isAdmin());
+      // Explicitly protect readers from viewing random essays in list context, enforcing queries
+      allow list: if isAdmin() || (resource.data.published == true);
+      
+      allow create: if isValidId(essayId)
+        && isAdmin() 
+        && isValidEssay(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if isValidId(essayId)
+        && isAdmin()
+        && isValidEssay(incoming())
+        && incoming().id == existing().id // Prevent document ID tampering
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(essayId) && isAdmin();
+    }
+
+    // 2. Brands & Operational Assets
+    match /brands/{brandId} {
+      allow get: if isValidId(brandId);
+      allow list: if true; // Publicly accessible portfolio details
+      
+      allow create: if isValidId(brandId)
+        && isAdmin()
+        && isValidBrand(incoming());
+
+      allow update: if isValidId(brandId)
+        && isAdmin()
+        && isValidBrand(incoming())
+        && incoming().id == existing().id;
+
+      allow delete: if isValidId(brandId) && isAdmin();
+    }
+
+    // 3. Atuation Axes (Sectors of Strategic Work)
+    match /atuationAxes/{axisId} {
+      allow get: if isValidId(axisId);
+      allow list: if true; // Publicly visible strategic axes of execution
+
+      allow create: if isValidId(axisId)
+        && isAdmin()
+        && isValidAtuationAxis(incoming());
+
+      allow update: if isValidId(axisId)
+        && isAdmin()
+        && isValidAtuationAxis(incoming())
+        && incoming().id == existing().id;
+
+      allow delete: if isValidId(axisId) && isAdmin();
+    }
+
+    // 4. Contact Messages (PII Isolation & Anti-Scraping / Denial-of-Wallet)
+    match /contactMessages/{messageId} {
+      // PII Blanket Isolation Rule: Prevent unauthorized queries or individual inspection of form messages.
+      allow get, list: if isAdmin();
+      
+      // Public is only allowed to send messages (append-only)
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'unread' // Enforce read categorization flow
+        && incoming().createdAt == request.time; // Validate server-side relative clock
+
+      // Admins are permitted to triage messages
+      allow update: if isValidId(messageId)
+        && isAdmin()
+        && isValidContactMessage(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt; // Immutability guarantee
+
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    // 5. ACL Database of Admin Users
+    match /adminUsers/{userId} {
+      allow get: if isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId)
+        && isAdmin()
+        && isValidAdminUser(incoming())
+        && incoming().id == userId // Direct relational binding check
+        && incoming().createdAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isAdmin()
+        && isValidAdminUser(incoming())
+        && incoming().id == existing().id
+        && incoming().id == userId
+        && incoming().createdAt == existing().createdAt // Immutability of origin timestamp
+        // Protect RBAC privileges: Only owner tier can elevate or change roles
+        && (incoming().role == existing().role || 
+            get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'owner' ||
+            request.auth.token.email == 'vfreireleo@gmail.com');
+
+      allow delete: if isValidId(userId) 
+        && isAdmin()
+        // Prevent owners from deleting themselves accidentally
+        && userId != request.auth.uid;
+    }
+  }
+}

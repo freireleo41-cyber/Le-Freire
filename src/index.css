@@ -1,0 +1,41 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Lora", serif;
+
+  /* Nova Paleta Mineral Le Freire */
+  --color-brand-paper: #F5F4F0;      /* Stone Paper - Técnico e quente */
+  --color-brand-obsidian: #0A0A0A;   /* Obsidiana - Profundidade institucional */
+  --color-brand-iron: #18181B;       /* Ferro - Texto denso */
+  --color-brand-ash: #52525B;        /* Cinza Cinza - Estrutural */
+  --color-brand-oxide: #3F3F46;      /* Óxido - Bordas e divisores */
+  --color-brand-accent: #7C2D12;     /* Oxide Rust - Acento mínimo */
+
+  --breakpoint-xs: 475px;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-paper text-brand-iron antialiased selection:bg-brand-obsidian selection:text-white;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-sans font-medium tracking-tight;
+  }
+}
+
+@layer components {
+  .grid-structure {
+    background-size: 40px 40px;
+    background-image: 
+      linear-gradient(to right, rgba(24, 24, 27, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(24, 24, 27, 0.03) 1px, transparent 1px);
+  }
+}
+
+/* Configuração Editorial Refinada */
+.prose-editorial {
+  @apply font-serif text-[1.1rem] leading-[1.7] text-brand-iron/90;
+}

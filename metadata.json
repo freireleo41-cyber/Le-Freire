@@ -1,0 +1,8 @@
+{
+  "name": "Le Freire",
+  "description": "Hub institucional e central de autoridade sob a assinatura Le Freire. Focado na construção de estruturas sólidas em negócios, tecnologia, impacto social e pensamento.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
