@@ -19,14 +19,28 @@ export const Hero: React.FC = () => {
             </span>
           </motion.div>
           
+          {/* Manchete Principal (H1) - Hierarquia ajustada */}
           <motion.h1 
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-6xl sm:text-7xl md:text-8xl lg:text-[7.5rem] xl:text-[8.5rem] font-sans font-bold tracking-[-0.05em] text-brand-iron leading-[0.85] lg:leading-[0.8]"
+            className="flex flex-col text-brand-iron"
           >
-            Clareza, vigor <br className="hidden md:block" />
-            <span className="italic font-serif font-normal text-brand-ash">e construção.</span>
+            {/* Bloco 1: Forte e Massivo */}
+            <span className="text-6xl sm:text-7xl md:text-8xl lg:text-[6.5rem] xl:text-[7.5rem] font-sans font-bold tracking-[-0.05em] leading-[0.9]">
+              Sintetizando
+            </span>
+            <span className="text-6xl sm:text-7xl md:text-8xl lg:text-[6.5rem] xl:text-[7.5rem] font-sans font-bold tracking-[-0.05em] leading-[0.9]">
+              ideias.
+            </span>
+            
+            {/* Bloco 2: Elegante e Clássico (Levemente menor e recuado) */}
+            <span className="text-5xl sm:text-6xl md:text-7xl lg:text-7xl xl:text-[6rem] font-serif italic font-normal text-brand-ash tracking-tight leading-[0.9] mt-2 md:mt-4">
+              Orquestrando
+            </span>
+            <span className="text-5xl sm:text-6xl md:text-7xl lg:text-7xl xl:text-[6rem] font-serif italic font-normal text-brand-ash tracking-tight leading-[0.9]">
+              negócios.
+            </span>
           </motion.h1>
 
           <div className="mt-16 grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
