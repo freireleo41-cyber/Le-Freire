@@ -36,7 +36,7 @@ export const Hero: React.FC = () => {
               transition={{ duration: 1, delay: 0.5 }}
               className="md:col-span-8 lg:col-span-12 xl:col-span-8 text-xl font-sans font-normal text-brand-iron/60 leading-relaxed"
             >
-              Leandro Vasconcelos Freire. Simplifico sistemas complexos para 
+               Simplifico sistemas complexos para 
               construir negócios, tecnologia e frentes de impacto social que 
               sustentam valor real e permanecem no tempo.
             </motion.p>
@@ -70,7 +70,7 @@ export const Hero: React.FC = () => {
         <div className="lg:col-span-6 xl:col-span-5 relative pl-0 lg:pl-8 xl:pl-12">
           {/* Linha estrutural externa decorativa */}
           <div className="absolute -top-6 -left-2 text-[8px] tracking-[0.3em] uppercase font-mono text-brand-iron/20 font-bold hidden xl:block">
-            LF // NO. 01_POS_STUDIO
+          Img 
           </div>
 
           <motion.div 
@@ -80,7 +80,7 @@ export const Hero: React.FC = () => {
             className="shadow-2xl"
           >
             <EditorialImage 
-              src="/images/hero/hero-le-freire-portrait.jpg"
+              src="/images/hero/hero-le-freire-portrait.png"
               alt="Leandro Vasconcelos Freire - Retrato de Presença"
               sectionLabel="Retrato de Presença"
               technicalId="LF-HERO-PORTRAIT-01"

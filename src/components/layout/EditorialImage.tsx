@@ -31,7 +31,7 @@ export const EditorialImage: React.FC<EditorialImageProps> = ({
           referrerPolicy="no-referrer"
           onLoad={() => setLoaded(true)}
           onError={() => setError(true)}
-          className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out grayscale contrast-[1.1] hover:grayscale-0 hover:scale-105 ${
+          className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out saturate-50 contrast-[1.05] hover:saturate-100 hover:scale-105 ${
             loaded ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
           }`}
         />
